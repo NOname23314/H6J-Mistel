@@ -1,0 +1,35 @@
+# Build output
+bin/
+obj/
+*.incoming
+*.bak
+
+# Unity project caches
+unity3a/Library/
+unity3a/Logs/
+unity3a/Temp/
+unity3a/UserSettings/
+
+# Local-only decompiled game reference and third-party research libraries
+.decomp/
+.phase1_lib/
+
+# Release packages are distributed through GitHub Releases
+release/
+
+# Logs
+*.log
+
+# Local backups and intermediate asset iterations
+flight-test/backup-*/
+tools/backup-*/
+tools/predeploy-*/
+assets/*.blend1
+assets/H6J-Mistel_Damage.blend
+assets/H6J-Mistel_Damage_v2.blend
+assets/H6J-Mistel_Damage_v3.blend
+assets/H6J-Mistel_Damage_v4.blend
+assets/*.png
+assets/*_preview.bin
+assets/damage_preview.bin
+assets/wreck_preview.bin

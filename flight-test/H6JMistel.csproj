@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <TargetFramework>net472</TargetFramework>
+  <LangVersion>latest</LangVersion>
+  <GameRoot Condition="'$(GameRoot)'==''">D:\Program Files (x86)\steam\steamapps\common\Nuclear Option</GameRoot>
+  <Managed>$(GameRoot)\NuclearOption_Data\Managed</Managed>
+  <Core>$(GameRoot)\BepInEx\core</Core>
+  <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  <DebugType>none</DebugType>
+  <Version>0.3.35</Version>
+  <Deterministic>true</Deterministic>
+  <GenerateDependencyFile>false</GenerateDependencyFile>
+ </PropertyGroup>
+ <ItemGroup>
+  <EmbeddedResource Include="../assets/visual_frames.bytes" LogicalName="Mistel3A.Frames" />
+  <Compile Include="../src/AirframeRig.cs;../src/VisualDamage.cs;../src/Bolt.cs;../src/CarrierGuard.cs;../src/DamageRegion.cs;../src/ExitGate.cs;../src/MountedGear.cs" />
+  <Reference Include="$(Managed)\Assembly-CSharp.dll;$(Managed)\Mirage.dll;$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll;$(Managed)\UnityEngine.PhysicsModule.dll;$(Managed)\UnityEngine.TerrainPhysicsModule.dll;$(Managed)\UnityEngine.ParticleSystemModule.dll;$(Managed)\UnityEngine.AnimationModule.dll;$(Managed)\UnityEngine.AssetBundleModule.dll;$(Managed)\UnityEngine.IMGUIModule.dll;$(Managed)\UnityEngine.TextRenderingModule.dll;$(Managed)\UnityEngine.UI.dll;$(Core)\BepInEx.dll;$(Core)\0Harmony.dll">
+   <Private>false</Private>
+  </Reference>
+  <EmbeddedResource Include="../bundle/mistel3a" LogicalName="Mistel3A.Model" />
+ </ItemGroup>
+</Project>
+
