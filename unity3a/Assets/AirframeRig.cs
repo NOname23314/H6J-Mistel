@@ -1,3 +1,7 @@
+#if !UNITY_EDITOR
+using PhysicMaterial = UnityEngine.PhysicsMaterial;
+using PhysicMaterialCombine = UnityEngine.PhysicsMaterialCombine;
+#endif
 using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
@@ -104,8 +108,16 @@ namespace Mistel3A {
         }
         foreach(var w in GetComponentsInChildren<SphereCollider>())w.enabled=false;
         var rb=gameObject.AddComponent<Rigidbody>();
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
         rb.mass=Mathf.Max(1,kg);rb.velocity=velocity;rb.angularVelocity=spin;
+#else
+        rb.mass=Mathf.Max(1,kg);rb.linearVelocity=velocity;rb.angularVelocity=spin;
+#endif
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
         rb.maxDepenetrationVelocity=.5f;rb.angularDrag=1.8f;rb.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;
+#else
+        rb.maxDepenetrationVelocity=.5f;rb.angularDamping=1.8f;rb.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;
+#endif
         Wreck(severe);Exhaust(0,0);
         if(Application.isPlaying)Destroy(gameObject,65);
         return rb;
@@ -286,10 +298,22 @@ namespace Mistel3A {
     public readonly List<GameObject> Debris=new List<GameObject>();
     public static void Settle(Rigidbody body,Vector3 normal){
         if(!body || body.isKinematic)return;
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
         float rebound=Vector3.Dot(body.velocity,normal);
+#else
+        float rebound=Vector3.Dot(body.linearVelocity,normal);
+#endif
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
         if(rebound>0)body.velocity-=normal*rebound;
+#else
+        if(rebound>0)body.linearVelocity-=normal*rebound;
+#endif
         body.maxDepenetrationVelocity=.45f;
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
         body.angularDrag=3;
+#else
+        body.angularDamping=3;
+#endif
         body.angularVelocity=Vector3.ClampMagnitude(body.angularVelocity,1.4f);
     }
     Mesh Editable(MeshFilter mf){
@@ -494,7 +518,11 @@ namespace Mistel3A {
         }
         var rb=part.AddComponent<Rigidbody>();
         rb.mass=Mathf.Max(.01f,InitialKg*fraction);
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
         rb.drag=.16f;rb.angularDrag=1.25f;rb.maxDepenetrationVelocity=.32f;
+#else
+        rb.linearDamping=.16f;rb.angularDamping=1.25f;rb.maxDepenetrationVelocity=.32f;
+#endif
         rb.maxAngularVelocity=4;rb.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;
         foreach(var c in part.GetComponentsInChildren<Collider>()){
             c.sharedMaterial=DeadRubber;
@@ -504,7 +532,11 @@ namespace Mistel3A {
         }
         rb.ResetCenterOfMass();rb.ResetInertiaTensor();
         if(host){
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
             rb.velocity=host.velocity+Vector3.ClampMagnitude(host.GetPointVelocity(rb.worldCenterOfMass)-host.velocity,8);
+#else
+            rb.linearVelocity=host.linearVelocity+Vector3.ClampMagnitude(host.GetPointVelocity(rb.worldCenterOfMass)-host.linearVelocity,8);
+#endif
             rb.angularVelocity=Vector3.ClampMagnitude(host.angularVelocity,3);
         }
         ShedKg+=rb.mass;

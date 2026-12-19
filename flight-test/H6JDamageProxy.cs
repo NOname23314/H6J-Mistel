@@ -16,7 +16,7 @@ namespace Mistel3A
     public void TakeShockwave(Vector3 origin,float overpressure,float blastPower){
         if(Body)Body.Absorb(0f,overpressure*2f,0f,0f);
     }
-    public void Detach(Vector3 velocity,Vector3 relativePos){}
+    public void Break(Vector3 velocity,Vector3 relativePos){}
     public ArmorProperties GetArmorProperties()=>Body&&Body.Missile?Body.Missile.GetArmorProperties():default;
     public Unit GetUnit()=>Body?Body.Missile:null;
     public float GetMass()=>Body&&Body.Missile?Body.Missile.GetMass():1f;

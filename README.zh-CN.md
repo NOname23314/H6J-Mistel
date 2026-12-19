@@ -1,5 +1,7 @@
 # H6J-Mistel
 
+适用于 Nuclear Option 0.35（Unity 6）。旧版游戏请使用 v0.3.35。
+
 《Nuclear Option》单人娱乐向 Mod：用历史上的「槲寄生（Mistel）」组合机方案，把一架完整的 **轰-6J** 驮在 **KR-67 Ifrit** 机背上。用轰-6J 的起落架起飞、操纵组合体，按下武器发射键触发**爆炸螺栓**完成分离——轰-6J 随即变成一枚核巡航导弹，同时保留轰-6J 自己的外形、碰撞体、气动、发动机和损伤系统。
 
 > English documentation: [README.md](README.md)
@@ -36,13 +38,13 @@
    <Nuclear Option>\BepInEx\plugins\H6JMistel.dll
    ```
 
-   （放子目录也可以。如果你之前用过需要单独 `mistel3a` 文件的旧版本，可以直接把 `mistel3a` 删掉——0.3.35 已全部内嵌。）
+   （放子目录也可以。如果你之前用过需要单独 `mistel3a` 文件的旧版本，可以直接把 `mistel3a` 删掉——0.35 已全部内嵌。）
 4. 启动游戏。`BepInEx\LogOutput.log` 中应出现：
 
    ```
-   Loading [H6J Mistel 0.3.35]
+   Loading [H6J Mistel 0.35]
    ...
-   [Info   :H6J Mistel] Mistel manual flight test 0.3.35 ready
+   [Info   :H6J Mistel] Mistel manual flight test 0.35 ready
    ```
 
 ## 使用
@@ -113,7 +115,7 @@ BepInEx\config\nomod.h6j.mistel.cfg
 
 ### 前置
 
-- .NET SDK 9（见 `global.json`）和 .NET Framework 4.7.2 targeting pack。
+- .NET SDK 9（见 `global.json`）和 Nuclear Option 0.35 游戏程序集。
 - 已安装 Nuclear Option，并在游戏目录中装好 BepInEx 5（工程只引用 `Assembly-CSharp.dll`、`Mirage.dll`、Unity 模块和 BepInEx 核心 DLL，不会复制或分发游戏文件）。
 - 可选：Unity **2022.3.62f2**，用于从 `unity3a/` 重新打包 AssetBundle。
 

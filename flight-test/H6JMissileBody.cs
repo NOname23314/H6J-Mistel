@@ -43,7 +43,7 @@ namespace Mistel3A
         body.mass=Plugin.Mass.Value;
         body.centerOfMass=Vector3.zero;
         body.ResetInertiaTensor();
-        body.drag=0;body.angularDrag=.05f;
+        body.linearDamping=0;body.angularDamping=.05f;
         body.useGravity=true;
         body.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;
         body.maxDepenetrationVelocity=5;
@@ -102,7 +102,7 @@ namespace Mistel3A
         var near=unit?Vector3.Distance(unit.transform.position,transform.position):float.MaxValue;
         if(near<600f || rig.Health<=.25f)return false;
         if(transform.position.y-Datum.LocalSeaY<20f)return false;
-        var point=transform.position+(body?body.velocity.normalized*5f:transform.forward*5f);
+        var point=transform.position+(body?body.linearVelocity.normalized*5f:transform.forward*5f);
         rig.Hit(point,.28f);
         Plugin.Log($"H6J missile crash: integrity={rig.Health:P0} left={rig.ZoneLoss("left"):P0} right={rig.ZoneLoss("right"):P0} tail={rig.ZoneLoss("tail"):P0} nose={rig.ZoneLoss("nose"):P0}");
         return true;
@@ -126,7 +126,7 @@ namespace Mistel3A
         // Native StartMissile can rewrite the rigidbody mass after spawning.
         float remaining=Mathf.Max(1,Plugin.Mass.Value-rig.ShedKg);
         if(Mathf.Abs(body.mass-remaining)>1f)body.mass=remaining;
-        var velocity=body.velocity;
+        var velocity=body.linearVelocity;
         var speed=velocity.magnitude;
         alpha=Vector3.Angle(transform.forward,velocity)*Mathf.Deg2Rad;
         var left=rig?rig.ZoneLoss("left"):0f;

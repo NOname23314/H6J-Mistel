@@ -50,7 +50,11 @@ namespace Mistel3A
     }
     public void MountedStep(Rigidbody body,float dt,float throttle,float roll,float pitch,float yaw,float gear,float health,float supportedMass=0,AirframeRig surfaces=null,bool runway=false){
         var t=body.transform;
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
         var v=t.InverseTransformDirection(body.velocity);
+#else
+        var v=t.InverseTransformDirection(body.linearVelocity);
+#endif
         var rates=t.InverseTransformDirection(body.angularVelocity);
         float mass=Mathf.Max(body.mass,supportedMass);
         float forward=Mathf.Max(0,v.z);
@@ -95,7 +99,11 @@ namespace Mistel3A
         body.AddRelativeTorque(moments-damping,ForceMode.Acceleration);
     }
     public void Step(Rigidbody body,float dt,float climb,float targetSpeed,float gear,float power,bool grounded){
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
         Vector3 v=body.velocity;
+#else
+        Vector3 v=body.linearVelocity;
+#endif
         var horizontal=Vector3.ProjectOnPlane(v,Vector3.up);
         var forward=body.rotation*Vector3.forward;
         var course=horizontal.sqrMagnitude>100 ? horizontal.normalized : Vector3.ProjectOnPlane(forward,Vector3.up).normalized;

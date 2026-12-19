@@ -344,7 +344,11 @@ namespace Mistel3A {
             var material=new Material(Metal(true));g.AddComponent<MeshRenderer>().sharedMaterial=material;
             var shard=g.AddComponent<MistelShard>();
             var flake=g.AddComponent<Rigidbody>();
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
             flake.mass=Mathf.Max(.01f,size*size*3);flake.drag=1.5f;flake.angularDrag=1.2f;
+#else
+            flake.mass=Mathf.Max(.01f,size*size*3);flake.linearDamping=1.5f;flake.angularDamping=1.2f;
+#endif
             flake.maxDepenetrationVelocity=.25f;
             var shape=g.AddComponent<SphereCollider>();shape.radius=size*.4f;shape.sharedMaterial=DeadRubber;
             foreach(var col in (rb?rb.GetComponentsInChildren<Collider>():GetComponentsInChildren<Collider>()))
@@ -356,7 +360,11 @@ namespace Mistel3A {
             else if(rb)rb.mass=Mathf.Max(1,rb.mass-flake.mass);
             shard.velocity=velocity*.91f+new Vector3(Noise(),Noise()+.45f,Noise())*5;
             shard.spin=new Vector3(Noise(),Noise(),Noise())*540;
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
             flake.velocity=shard.velocity;flake.angularVelocity=shard.spin*Mathf.Deg2Rad;
+#else
+            flake.linearVelocity=shard.velocity;flake.angularVelocity=shard.spin*Mathf.Deg2Rad;
+#endif
             if(Application.isPlaying){Destroy(g,3);Destroy(m,3.1f);Destroy(material,3.1f);}
         }
     }

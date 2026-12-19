@@ -1,3 +1,7 @@
+#if !UNITY_EDITOR
+using PhysicMaterial = UnityEngine.PhysicsMaterial;
+using PhysicMaterialCombine = UnityEngine.PhysicsMaterialCombine;
+#endif
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -217,12 +221,12 @@ namespace Mistel3A
             precludingHardpointSets=new List<byte>(),hardpoints=new List<Hardpoint>{hp}};
         boltSet=set;wm.hardpointSets=new[]{set};
         wm.HardpointsIndexes.Clear(); wm.HardpointsIndexes[0]=new List<Weapon>();
-        aircraft.loadout=new Loadout{weapons=new List<WeaponMount>{null}};
+        aircraft.loadout=new Loadout(new List<Loadout.Mount>{Loadout.Mount.Empty});
     }
     internal void EnsureStation(WeaponManager wm){
         if(Released || !bolt || !aircraft || wm!=aircraft.weaponManager)return;
         if(aircraft.weaponStations.Any(s=>s.Weapons.Contains(bolt)))return;
-        boltSet.weaponMount=bolts;
+        boltSet.mount=new Loadout.Mount(bolts);
         wm.HardpointsIndexes.Clear();
         wm.RegisterWeapon(bolt,bolts,boltSet.hardpoints[0]);
         Plugin.Log("Mistel registered: stations="+aircraft.weaponStations.Count+" ammo="+bolt.ammo);
@@ -297,7 +301,7 @@ namespace Mistel3A
             Plugin.Log("ALND-4 missile unavailable, using independent flight");
             free=Instantiate(Plugin.Free,pose.position,pose.rotation);
             var plane=free.AddComponent<FreeFlight>();
-            plane.Init(rb.velocity,rb.angularVelocity,payload,upper,rubber,gear.Progress,engines.Jets);
+            plane.Init(rb.linearVelocity,rb.angularVelocity,payload,upper,rubber,gear.Progress,engines.Jets);
             plane.ShowFlight=()=>Plugin.ShowFlight.Value && CombatHUD.i && aircraft && CombatHUD.i.aircraft==aircraft;
             plane.Rig.CopyFrom(rig);DamageRegion.Attach(plane.Rig,null);
             rubber=null;
@@ -345,7 +349,7 @@ namespace Mistel3A
         var definition=Nuke();
         if(!spawner || !spawner.IsServer || !definition)return null;
         var target=aircraft.weaponManager?aircraft.weaponManager.GetTargetList()?.FirstOrDefault(u=>u):null;
-        return spawner.SpawnMissile(definition,pose.position,pose.rotation,aircraft.rb.velocity,target,aircraft);
+        return spawner.SpawnMissile(definition,pose.position,pose.rotation,aircraft.rb.linearVelocity,target,aircraft);
     }
     void AddWing(int side){
         var go=new GameObject("MistelWing"+side);
@@ -516,11 +520,11 @@ namespace Mistel3A
             engines.MountedStep(aircraft.rb,Time.fixedDeltaTime,controls?.throttle??0,controls?.roll??0,controls?.pitch??0,controls?.yaw??0,gear.Progress,rig.Health,supportedMass,rig,Time.time<runwayUntil);
             rig.Exhaust(engines.Jets.LeftRPM,engines.Jets.RightRPM);
             if(Time.time>=nextSlipReport && Time.time>=runwayUntil){
-                var local=aircraft.rb.transform.InverseTransformDirection(aircraft.rb.velocity);
+                var local=aircraft.rb.transform.InverseTransformDirection(aircraft.rb.linearVelocity);
                 float slip=Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg;
                 if(local.magnitude>45 && (Mathf.Abs(slip)>10 || Mathf.Abs(controls?.yaw??0)>.65f)){
                     nextSlipReport=Time.time+.5f;
-                    Plugin.Log($"Mounted slip={slip:F1} support={engines.WingSupport:F2} speed={local.magnitude:F1} vertical={aircraft.rb.velocity.y:F1} bankSin={aircraft.rb.transform.right.y:F2}");
+                    Plugin.Log($"Mounted slip={slip:F1} support={engines.WingSupport:F2} speed={local.magnitude:F1} vertical={aircraft.rb.linearVelocity.y:F1} bankSin={aircraft.rb.transform.right.y:F2}");
                 }
             }
             FuelMass();
@@ -575,7 +579,7 @@ namespace Mistel3A
         if(GearState!=LandingGear.GearState.LockedExtended || aircraft.rb.isKinematic)return;
         var input=aircraft.GetInputs();
         var rb=aircraft.rb;
-        float limit=Mathf.Lerp(32,4,Mathf.InverseLerp(10,45,rb.velocity.magnitude));
+        float limit=Mathf.Lerp(32,4,Mathf.InverseLerp(10,45,rb.linearVelocity.magnitude));
         steer=Mathf.MoveTowards(steer,Mathf.Clamp((input?.yaw??0),-1,1)*limit,95*Time.fixedDeltaTime);
         bool grounded=false,noseContact=false;
         foreach(var w in wheels){
@@ -591,7 +595,7 @@ namespace Mistel3A
                 if(!steeringLogged){Plugin.Log($"Nose steering yaw={input?.yaw:F2} angle={steer:F1}");steeringLogged=true;}
             }
         }
-        float groundSpeed=Vector3.ProjectOnPlane(rb.velocity,Vector3.up).magnitude;
+        float groundSpeed=Vector3.ProjectOnPlane(rb.linearVelocity,Vector3.up).magnitude;
         if(!airborne && input!=null && groundSpeed>30 && Time.time>=nextRotationLog){
             nextRotationLog=Time.time+.5f;
             float elevation=Mathf.Asin(Mathf.Clamp(transform.forward.y,-1,1))*Mathf.Rad2Deg;
@@ -618,12 +622,12 @@ namespace Mistel3A
         noseLock=CarrierGuard.Brace(nose.rb,cockpit.rb);
         noseHome=cockpit.transform.InverseTransformPoint(nose.transform.position);
         noseRotation=Quaternion.Inverse(cockpit.transform.rotation)*nose.transform.rotation;
-        nose.onPartDetached+=UnbindNose;cockpit.onPartDetached+=UnbindNose;
+        nose.OnDetach+=UnbindNose;cockpit.OnDetach+=UnbindNose;
         Plugin.Log("KR nose linked to cockpit, projection active");
     }
     void UnbindNose(UnitPart detached){
-        if(nose)nose.onPartDetached-=UnbindNose;
-        if(cockpit)cockpit.onPartDetached-=UnbindNose;
+        if(nose)nose.OnDetach-=UnbindNose;
+        if(cockpit)cockpit.OnDetach-=UnbindNose;
         if(noseLock)Destroy(noseLock);
         if(detached)Plugin.Log("Nose link released on native detachment: "+detached.name);
     }

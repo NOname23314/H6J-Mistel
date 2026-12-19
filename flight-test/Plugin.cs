@@ -12,7 +12,7 @@ using Object=UnityEngine.Object;
 
 namespace Mistel3A
 {
- [BepInPlugin("nomod.h6j.mistel","H6J Mistel","0.3.35")]
+ [BepInPlugin("nomod.h6j.mistel","H6J Mistel","0.35")]
  public sealed class Plugin:BaseUnityPlugin
  {
     internal static Plugin Instance;

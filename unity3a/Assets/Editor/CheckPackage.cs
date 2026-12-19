@@ -4,7 +4,7 @@ using System.Linq;
 public static class CheckPackage {
  public static void Run(){
   var path=Path.GetFullPath(Application.dataPath+"/../../");
-  var asm=System.Reflection.Assembly.Load(File.ReadAllBytes(path+"release/0.3.35/H6JMistel.dll"));
+  var asm=System.Reflection.Assembly.Load(File.ReadAllBytes(path+"release/0.35/H6JMistel.dll"));
   byte[] Read(string name,string file){
    using(var r=new BinaryReader(asm.GetManifestResourceStream("Mistel3A."+name))){
     var data=r.ReadBytes((int)r.BaseStream.Length);

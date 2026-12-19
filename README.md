@@ -1,5 +1,7 @@
 # H6J-Mistel
 
+Built for Nuclear Option 0.35 (Unity 6). For the previous game build, use v0.3.35.
+
 A single-player mod for **Nuclear Option** that mounts a full **H-6J** on the back of the **KR-67 Ifrit** using the historical *Mistel* composite-aircraft scheme. Take off on the H-6J's landing gear, fly the pair, and fire the **Explosive Bolts** to release the H-6J — which becomes a nuclear cruise missile with the H-6J's own airframe, aerodynamics, engines and damage model.
 
 > Chinese documentation: [README.zh-CN.md](README.zh-CN.md)
@@ -36,13 +38,13 @@ A single-player mod for **Nuclear Option** that mounts a full **H-6J** on the ba
    <Nuclear Option>\BepInEx\plugins\H6JMistel.dll
    ```
 
-   (A subfolder is fine as well. If you used an older version that required a separate `mistel3a` file, you can delete it — 0.3.35 embeds everything in the DLL.)
+   (A subfolder is fine as well. If you used an older version that required a separate `mistel3a` file, you can delete it — 0.35 embeds everything in the DLL.)
 4. Start the game. BepInEx's log (`BepInEx\LogOutput.log`) should show:
 
    ```
-   Loading [H6J Mistel 0.3.35]
+   Loading [H6J Mistel 0.35]
    ...
-   [Info   :H6J Mistel] Mistel manual flight test 0.3.35 ready
+   [Info   :H6J Mistel] Mistel manual flight test 0.35 ready
    ```
 
 ## Usage
@@ -113,7 +115,7 @@ BepInEx\config\nomod.h6j.mistel.cfg
 
 ### Requirements
 
-- .NET SDK 9 (see `global.json`) and the .NET Framework 4.7.2 targeting pack.
+- .NET SDK 9 (see `global.json`) and the Nuclear Option 0.35 game assemblies.
 - Nuclear Option installed, with BepInEx 5 extracted into it (for `Assembly-CSharp.dll`, `Mirage.dll`, UnityEngine modules and BepInEx core DLLs — the project references them but never redistributes them).
 - Optional: Unity **2022.3.62f2** to rebuild the asset bundle from `unity3a/`.
 

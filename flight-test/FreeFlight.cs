@@ -1,3 +1,7 @@
+#if !UNITY_EDITOR
+using PhysicMaterial = UnityEngine.PhysicsMaterial;
+using PhysicMaterialCombine = UnityEngine.PhysicsMaterialCombine;
+#endif
 using System.Collections.Generic;
 using UnityEngine;
 using State=LandingGear.GearState;
@@ -39,7 +43,11 @@ namespace Mistel3A
         body.interpolation=RigidbodyInterpolation.Interpolate;
         body.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;
         body.maxAngularVelocity=Mathf.Max(body.maxAngularVelocity,spin.magnitude);
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
         body.velocity=speed;body.angularVelocity=spin;
+#else
+        body.linearVelocity=speed;body.angularVelocity=spin;
+#endif
         foreach(var c in GetComponentsInChildren<Collider>())
             foreach(var other in carrier)
                 if(other && other.enabled && other.gameObject.activeInHierarchy && !Physics.GetIgnoreCollision(c,other)){
@@ -103,7 +111,11 @@ namespace Mistel3A
         }else if(agl<30)climb=6;
         else if(time<2.5f)climb=-4;
         var rates=transform.InverseTransformDirection(body.angularVelocity);
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
         Rig.Drive(transform.right.y-rates.z,(climb-body.velocity.y)*.12f+rates.x,-rates.y,extension);
+#else
+        Rig.Drive(transform.right.y-rates.z,(climb-body.linearVelocity.y)*.12f+rates.x,-rates.y,extension);
+#endif
         Rig.Exhaust(flight.Jets.LeftRPM,flight.Jets.RightRPM);
         flight.Step(body,dt,climb,target,extension,health,ground);
     }
@@ -111,7 +123,11 @@ namespace Mistel3A
     public System.Func<bool> ShowFlight;
     public string FlightStatus(){
         var mode=health<=0?"WRECK":parked?"ROLLOUT":landing?"LANDING":flight.Jets.Fuel<=0?"GLIDE":"CRUISE";
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
         return $"H-6J   {mode}   {body.velocity.magnitude*3.6f:F0} km/h   FUEL {flight.Jets.Fuel:F0} kg   GEAR {extension:P0}";
+#else
+        return $"H-6J   {mode}   {body.linearVelocity.magnitude*3.6f:F0} km/h   FUEL {flight.Jets.Fuel:F0} kg   GEAR {extension:P0}";
+#endif
     }
     void OnGUI(){
         if(body && ShowFlight!=null && ShowFlight())
@@ -128,7 +144,11 @@ namespace Mistel3A
         bool tire=shape is SphereCollider && state==State.LockedExtended;
         float damage=ContactDamage(speed,tire);
         // A gear-up runway slide must not restart the low-altitude climb controller.
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
         if(!tire && normal.y>.45f && Vector3.ProjectOnPlane(body.velocity,normal).sqrMagnitude>900)
+#else
+        if(!tire && normal.y>.45f && Vector3.ProjectOnPlane(body.linearVelocity,normal).sqrMagnitude>900)
+#endif
             damage=1;
         if(health<=0 && speed>=19)Rig.Wreck();
         if(health>0 && damage>0 && (time-lastImpact>.25f || damage>=1)){
@@ -137,9 +157,21 @@ namespace Mistel3A
             Plugin.Log($"H6J impact {shape.name} {speed:F1} m/s integrity={health:P0}");
         }
         if(health<=0){
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
             float rebound=Vector3.Dot(body.velocity,normal);
+#else
+            float rebound=Vector3.Dot(body.linearVelocity,normal);
+#endif
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
             if(rebound>0)body.velocity-=normal*rebound;
+#else
+            if(rebound>0)body.linearVelocity-=normal*rebound;
+#endif
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
             body.angularDrag=3;body.maxDepenetrationVelocity=.6f;
+#else
+            body.angularDamping=3;body.maxDepenetrationVelocity=.6f;
+#endif
         }
     }
     void OnCollisionEnter(Collision collision){

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.35
+
+- Target Nuclear Option 0.35 and Unity 6. Updated physics, loadout and part damage bindings.
+- Kept the embedded model and damage frames from v0.3.35. In-game testing is pending.
+
 ## 0.3.35
 
 - First public release package.

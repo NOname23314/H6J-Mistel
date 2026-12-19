@@ -28,7 +28,7 @@ namespace Mistel3A {
         else rig.Hit(shape.bounds.center,amount,shape);
     }
     public void TakeShockwave(Vector3 origin,float pressure,float power)=>ApplyDamage(0,pressure,0,0);
-    public void Detach(Vector3 v,Vector3 spin)=>ApplyDamage(100,0,0,0);
+    public void Break(Vector3 v,Vector3 spin)=>ApplyDamage(100,0,0,0);
     public ArmorProperties GetArmorProperties()=>armor;
     public Unit GetUnit()=>carrier;
     public float GetMass()=>Plugin.Mass.Value/count;
