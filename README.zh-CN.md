@@ -18,7 +18,7 @@
 - **默认 500 kt 当量**，可通过 `YieldKt` 配置（1–10000）。
 - **损伤系统** —— 左翼、右翼、尾翼、机鼻、机身五个损伤区，支持变形、部件脱落和真实的气动影响；撞击与中弹会先损伤机体，而不是直接消失。
 - **F10 数据面板** —— 显示每架分离体的目标、速度（ktn）、离地高度（ft）、目标距离（nm）、攻角、操纵量、结构完整性和五区损伤。
-- **单文件发布** —— 模型、贴图、动画和资源包全部内嵌在 `H6JMistel.dll` 中，无需额外文件。
+- **单文件发布** —— 模型、贴图、动画和资源包全部内嵌在 `H6JMistel.dll` 中，需单独安装 Blueprinter。
 
 ![分离后的轰-6J](docs/images/released.png)
 
@@ -26,7 +26,7 @@
 
 - **Nuclear Option**（Steam、Windows、Mono 版）—— 仅支持单人；Mod 在非单人主机环境下会自动关闭。
 - **BepInEx 5**（x64，实测 5.4.23.5）。BepInEx 自带 Harmony，本 Mod 依赖它。
-- 没有其他依赖。
+- **Blueprinter 2.2.1**。启动前单独安装到 BepInEx/plugins，只保留一份。编译默认引用 Blueprinter_2.2.1.dll，可用 `-p:BlueprinterPath="DLL 完整路径"` 指定其他位置。
 
 ## 安装（玩家）
 
@@ -42,9 +42,9 @@
 4. 启动游戏。`BepInEx\LogOutput.log` 中应出现：
 
    ```
-   Loading [H6J Mistel 0.35]
+   Loading [H6J Mistel 0.35.2]
    ...
-   [Info   :H6J Mistel] Mistel manual flight test 0.35 ready
+   [Info   :H6J Mistel] Blueprinter Mistel 0.35.2 ready
    ```
 
 ## 使用

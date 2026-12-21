@@ -18,7 +18,7 @@ A single-player mod for **Nuclear Option** that mounts a full **H-6J** on the ba
 - **500 kt default warhead**, configurable (`YieldKt`, 1–10000).
 - **Damage model** — five damage zones (left wing, right wing, tail, nose, body) with deformation, part detachment and real aerodynamic consequences. Impacts and incoming fire damage the airframe instead of instantly deleting it.
 - **F10 data panel** — live telemetry for every released H-6J: target, speed (ktn), altitude AGL (ft), distance (nm), angle of attack, control demand, integrity and per-zone damage.
-- **Single-file release** — model, textures, animations and the asset bundle are embedded in `H6JMistel.dll`; no extra files are required.
+- **Single-file release** — model, textures, animations and the asset bundle are embedded in `H6JMistel.dll`; install Blueprinter separately.
 
 ![H-6J released](docs/images/released.png)
 
@@ -26,7 +26,7 @@ A single-player mod for **Nuclear Option** that mounts a full **H-6J** on the ba
 
 - **Nuclear Option** (Steam, Windows, Mono build) — single-player only. The mod disables itself when the session is not a single-player host.
 - **BepInEx 5** (x64, 5.4.23.5 tested). BepInEx already ships Harmony, which this mod uses.
-- No other dependencies.
+- **Blueprinter 2.2.1**. Install once in BepInEx/plugins before launching. Builds default to Blueprinter_2.2.1.dll. Override with `-p:BlueprinterPath="full path to DLL"` if necessary.
 
 ## Installation (players)
 
@@ -42,9 +42,9 @@ A single-player mod for **Nuclear Option** that mounts a full **H-6J** on the ba
 4. Start the game. BepInEx's log (`BepInEx\LogOutput.log`) should show:
 
    ```
-   Loading [H6J Mistel 0.35]
+   Loading [H6J Mistel 0.35.2]
    ...
-   [Info   :H6J Mistel] Mistel manual flight test 0.35 ready
+   [Info   :H6J Mistel] Blueprinter Mistel 0.35.2 ready
    ```
 
 ## Usage

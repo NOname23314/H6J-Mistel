@@ -101,8 +101,6 @@ namespace Mistel3A
     }
     HardpointSet boltSet;
     Renderer[] struts;
-    Sprite icon;
-    Texture2D iconTexture;
 
     readonly CarrierGuard guard=new CarrierGuard();
 
@@ -190,31 +188,7 @@ namespace Mistel3A
         var hp=new Hardpoint{transform=assembly.GetComponentsInChildren<Transform>().Single(t=>t.name=="PylonBase"),
             part=aircraft.partLookup.FirstOrDefault(),HardpointIndex=0};
         foreach(var name in new[]{"pylonOptions","bayDoors","BuiltInWeapons","BuiltInTurrets"})EmptyArray(hp,name);
-        bolts=ScriptableObject.CreateInstance<WeaponMount>();
-        bolts.name=bolts.mountName=Plugin.Label;
-        bolts.jsonKey="nomod.mistel.bolts";
-        bolts.info=ScriptableObject.CreateInstance<WeaponInfo>();
-        bolts.info.weaponName=bolts.info.shortName="Explosive Bolts";
-        iconTexture=new Texture2D(64,64,TextureFormat.RGBA32,false);
-        for(int y=0;y<64;y++)for(int x=0;x<64;x++){
-            int dx=Math.Abs(2*x-63);
-            bool head=y>=42 && y<54 && dx<36 && dx+Math.Abs(y-48)<39;
-            bool shaft=y>=10 && y<42 && dx<14 && (y>32 || (y+x/4)%5!=0);
-            iconTexture.SetPixel(x,y,head||shaft?Color.white:Color.clear);
-        }
-        iconTexture.Apply();
-        icon=Sprite.Create(iconTexture,new Rect(0,0,64,64),new Vector2(.5f,.5f));
-        bolts.info.weaponIcon=icon;
-        bolts.ammo=1;
-        bolts.info.name=bolts.name;
-        bolts.info.fireInterval=.5f;
-        bolts.info.useWeaponDoors=false;
-        // Without missile data the HUD has no range bracket and always reports OUT OF RANGE.
-        bolts.info.missile=true;
-        bolts.info.muzzleVelocity=0;
-        var missileDefinition=Nuke();
-        if(missileDefinition)bolts.info.weaponPrefab=missileDefinition.unitPrefab;
-        bolts.info.targetRequirements=new TargetRequirements{minRange=0,maxRange=200000,minAlignment=180,minOwnerSpeed=0};
+        bolts=MistelCatalog.Register(Encyclopedia.i);
         bolt=gameObject.AddComponent<Bolt>();
         bolt.Owner=this;bolt.info=bolts.info;bolt.ammo=1;bolt.Rearmable=false;
         var set=new HardpointSet{name=Plugin.Label,weaponOptions=new List<WeaponMount>{bolts},
@@ -333,7 +307,7 @@ namespace Mistel3A
         for(int i=0;i<nativeGear.Length;i++)if(nativeGear[i])nativeGear[i].enabled=oldGear[i];
         if(!broken)aircraft.SetGear(false);
     }
-    static MissileDefinition Nuke(){
+    internal static MissileDefinition Nuke(){
         var all=new List<MissileDefinition>();
         try{var loaded=Resources.LoadAll<MissileDefinition>("");if(loaded!=null)all.AddRange(loaded.Where(d=>d));}
         catch(Exception error){Plugin.Log("MissileDefinition load failed: "+error.Message);}
@@ -357,6 +331,8 @@ namespace Mistel3A
         go.transform.SetParent(assembly.transform.Find("H6J"),false);
         go.transform.localPosition=new Vector3(side*8,-.2f,-1.044f);
         var wing=go.AddComponent<AeroPart>();
+        // UpdateJobFields reads impactDamage.threshold even for zero-area parts.
+        AccessTools.Field(typeof(UnitPart),"impactDamage").SetValue(wing,new ImpactDamage());
         wing.parentUnit=aircraft;
         wings.Add(wing);wing.mass=payload*.5f;
         wing.dragArea=0;
@@ -663,9 +639,7 @@ namespace Mistel3A
         UnloadMass();RestoreJoints();
         Restore();
         RestoreUpper();inertia.Restore();
-        if(icon)Destroy(icon);if(iconTexture)Destroy(iconTexture);
         if(rubber)Destroy(rubber);if(skin)Destroy(skin);
-        if(bolts){Destroy(bolts.info);Destroy(bolts);}
     }
  }
 }

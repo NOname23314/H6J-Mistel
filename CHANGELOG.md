@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.35.2
+
+- Requires Blueprinter 2.2.1. Register the shared bolt mount once after Blueprinter is ready and verify lookup and uniqueness. Keep ammo and ownership per aircraft.
+- Include the 0.35.1 fix for missing impact damage data on auxiliary wings that interrupted the game physics job during taxi.
+
 ## 0.35
 
 - Target Nuclear Option 0.35 and Unity 6. Updated physics, loadout and part damage bindings.

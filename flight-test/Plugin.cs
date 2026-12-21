@@ -12,7 +12,8 @@ using Object=UnityEngine.Object;
 
 namespace Mistel3A
 {
- [BepInPlugin("nomod.h6j.mistel","H6J Mistel","0.35")]
+ [BepInDependency("com.nikkorap.blueprinter","2.2.1")]
+ [BepInPlugin("nomod.h6j.mistel","H6J Mistel","0.35.2")]
  public sealed class Plugin:BaseUnityPlugin
  {
     internal static Plugin Instance;
@@ -71,9 +72,24 @@ namespace Mistel3A
                 }
             }
         }
+        StartCoroutine(Register());
+    }
+    System.Collections.IEnumerator Register(){
+        while(Blueprinter.Api.CurrentState!=Blueprinter.Api.State.Ready){
+            if(Blueprinter.Api.CurrentState==Blueprinter.Api.State.Failed){
+                Logger.LogError("Blueprinter failed. Keeping stock loadouts.");yield break;
+            }
+            yield return null;
+        }
+        while(!Encyclopedia.i || Encyclopedia.WeaponLookup==null)yield return null;
+        var enc=Encyclopedia.i;
+        var mount=MistelCatalog.Register(enc);
+        if(MistelCatalog.Register(enc)!=mount || enc.weaponMounts.Count(m=>m==mount)!=1)
+            throw new System.InvalidOperationException("Mistel registration is not idempotent");
+        Log("Blueprinter verified single mount "+mount.name);
         patches=new Harmony(Info.Metadata.GUID);
         patches.PatchAll(typeof(Plugin).Assembly);
-        Logger.LogInfo($"Mistel manual flight test {Info.Metadata.Version} ready");
+        Logger.LogInfo($"Blueprinter Mistel {Info.Metadata.Version} ready");
     }
     void DrawData(){
         var list=H6JMissileBody.Live;
